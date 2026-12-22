@@ -13,6 +13,7 @@ export const MESSAGE_CONTROL = 0x03;
 
 export type ControlEvent =
   | { event: 'hello'; role: 'owner' | 'editor' | 'viewer'; mode: 'rich' | 'markdown' }
+  | { event: 'role-changed'; role: 'editor' | 'viewer' }
   | { event: 'error'; code: 'forbidden' | 'not_found' | 'rate_limited'; message: string }
   | { event: 'mode-changed'; mode: 'rich' | 'markdown' };
 

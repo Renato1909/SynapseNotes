@@ -231,6 +231,19 @@ export async function handleUpdateMember(
     .bind(body.role, noteId, targetId)
     .run();
   if (result.meta.changes === 0) throw new HttpError(404, 'not_found', 'Membro nao encontrado.');
+  // A sala consulta o valor atual no D1, mesmo se as notificacoes chegarem fora de ordem.
+  if (env.NOTES) {
+    try {
+      const room = env.NOTES.get(env.NOTES.idFromName(noteId));
+      const response = await room.fetch(new Request('http://do/members', {
+        method: 'PUT',
+        body: JSON.stringify({ userId: targetId, noteId })
+      }));
+      if (!response.ok) throw new Error('room_refresh');
+    } catch {
+      throw new HttpError(503, 'room_refresh', 'Papel salvo. Repita a alteração para atualizar as conexões.');
+    }
+  }
   return json(200, { ok: true, role: body.role });
 }
 

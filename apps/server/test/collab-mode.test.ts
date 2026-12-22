@@ -163,6 +163,18 @@ test('Viewer nao troca o modo e remocao de membro derruba a sala', async (t) => 
   assert.equal(denied.response.status, 403);
   assert.equal(calls.length, 0);
 
+  for (const role of ['editor', 'viewer']) {
+    const updated = await request(`/api/notes/${noteId}/members/${memberId}`, 'dono', {
+      method: 'PUT', body: { role }
+    });
+    assert.equal(updated.response.status, 200);
+    const refresh = calls.shift();
+    assert.ok(refresh);
+    assert.equal(refresh.method, 'PUT');
+    assert.equal(new URL(refresh.url).pathname, '/members');
+    assert.deepEqual(JSON.parse(refresh.body || 'null'), { noteId, userId: memberId });
+  }
+
   // Remover o membro corta conexoes via notificacao /members
   const removed = await request(`/api/notes/${noteId}/members/${memberId}`, 'dono', {
     method: 'DELETE'

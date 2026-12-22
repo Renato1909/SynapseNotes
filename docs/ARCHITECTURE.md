@@ -79,7 +79,7 @@ Defined once in `packages/shared/src/protocol.ts`: `[1 byte type][payload]`.
 | `0x02` | awareness | `y-protocols/awareness` update (carets, selection) | both ways |
 | `0x03` | control | JSON `ControlEvent` | server → client |
 
-Control events: `hello { role, mode }`, `mode-changed { mode }`, `error { code: 'forbidden' | 'not_found' | 'rate_limited', message }`. Unknown frame types are dropped, strings are ignored, messages larger than **512 KB** are rejected with an `error` control frame.
+Control events: `role-changed { role }`, `hello { role, mode }`, `mode-changed { mode }`, `error { code: 'forbidden' | 'not_found' | 'rate_limited', message }`. Unknown frame types are dropped, strings are ignored, messages larger than **512 KB** are rejected with an `error` control frame.
 
 ## NoteRoom internals
 
@@ -148,7 +148,7 @@ Standard flow is `npm run dev` (local `wrangler dev` + Vite). Two caveats:
 ## Known limitations
 
 - **Titles are not live-synced.** Title edits travel over REST only; open tabs in the same note show the old title until reloaded. (Content, mode, presence and removals *are* live.)
-- **Role changes apply to new connections.** The DO snapshots `X-User-Role` at connect time, so demoting an editor to viewer takes effect on their next connect — an already-open socket keeps writing until it reconnects. Member *removal* is immediate: the Worker calls `DELETE /members` and the DO closes those sockets (`4003`).
+- **Role refresh failures.** After D1 commits, the Worker sends PUT /members to the room. The room reads the current role from D1, updates every matching connection and sends role-changed. It also rechecks membership at upgrade. On notification failure, the Worker returns 503 and existing sockets may retain stale permissions until retry or reconnect.
 - **No file uploads.** The image extension inserts by URL only; there is no blob storage.
 - **Single-bundle SPA.** ~1.46 MB raw / ~487 kB gzip in one chunk; no route-level code splitting yet.
 - **Room scale is deliberately small** — 30 sockets and 512 KB messages per note fit the portfolio scope, not an enterprise workload.

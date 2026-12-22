@@ -127,6 +127,6 @@ SynapseNotes/
 Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#known-limitations).
 
 - Note **titles are not live-synced** — they travel over REST, so other tabs pick up a new title after a reload.
-- **Role changes** (editor ↔ viewer) apply to newly opened connections; sockets that are already open keep the role they connected with. Member *removal*, however, disconnects live sockets immediately.
+- **Role refresh failures** — if D1 saves a change but the room notification fails, the API returns 503. Retry the same change to refresh existing connections.
 - No file uploads — images are referenced by URL.
 - The SPA ships as a single bundle (~487 kB gzip); there is no route-level code splitting yet.

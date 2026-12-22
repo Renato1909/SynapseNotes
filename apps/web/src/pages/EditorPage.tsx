@@ -29,6 +29,7 @@ export function EditorPage({ noteId }: EditorPageProps) {
   const [note, setNote] = useState<NoteSummary | null>(null);
   const [loadError, setLoadError] = useState('');
   const [mode, setMode] = useState<NoteMode>('rich');
+  const [liveRole, setLiveRole] = useState<NoteSummary['role'] | null>(null);
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<ProviderStatus>('connecting');
   const [notice, setNotice] = useState('');
@@ -52,6 +53,7 @@ export function EditorPage({ noteId }: EditorPageProps) {
         modeFromServer.current = true;
         setMode(event.mode);
       }
+      if (event.event === 'hello' || event.event === 'role-changed') setLiveRole(event.role);
       if (event.event === 'error') setNotice(event.message);
     });
     setProvider(collab);
@@ -112,11 +114,12 @@ export function EditorPage({ noteId }: EditorPageProps) {
     };
   }, [editor, forceRender]);
 
-  const canEdit = note !== null && note.role !== 'viewer';
-  const isOwner = note?.role === 'owner';
+  const role = liveRole ?? note?.role;
+  const canEdit = note !== null && role !== 'viewer';
+  const isOwner = role === 'owner';
 
   function persistTitle(): void {
-    if (!note || note.role === 'viewer') return;
+    if (!note || !canEdit) return;
     const trimmed = title.trim();
     if (!trimmed) {
       setTitle(note.title);
