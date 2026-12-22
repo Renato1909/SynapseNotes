@@ -113,6 +113,7 @@ SynapseNotes/
 ```
 
 ## Tests
+See [browser collaboration tests](docs/TEST-browser.md) for the Chromium setup and expected results.
 
 `npm run check` runs offline, without any external service:
 

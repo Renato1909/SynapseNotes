@@ -15,18 +15,20 @@
     "dev:remote": "node scripts/dev.mjs --remote",
     "dev:web": "npm run dev -w @synapsenotes/web",
     "build": "npm run build --workspaces --if-present",
-    "check": "npm run typecheck --workspaces --if-present && npm run lint && npm test",
+    "check": "npm run typecheck --workspaces --if-present && npm run lint && npm test && node scripts/check-browser.mjs",
     "lint": "node scripts/lint.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "node --test \"packages/*/test/**/*.test.ts\" \"apps/server/test/**/*.test.ts\" \"apps/web/test/**/*.test.ts\" \"test/**/*.test.mjs\"",
     "db:migrate:local": "npm run db:migrate:local -w @synapsenotes/server",
-    "db:migrate:remote": "npm run db:migrate:remote -w @synapsenotes/server"
+    "db:migrate:remote": "npm run db:migrate:remote -w @synapsenotes/server",
+    "e2e": "playwright test"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
     "workerd@1.20261118.1": true
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.6",
     "typescript": "^5.9.3"
   }
