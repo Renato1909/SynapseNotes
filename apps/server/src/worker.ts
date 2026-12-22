@@ -214,7 +214,7 @@ async function route(id: RouteId, params: string[], request: Request, env: Env):
 }
 
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     return dispatch(request, env);
   }
 };

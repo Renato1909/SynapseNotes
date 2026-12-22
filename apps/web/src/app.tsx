@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { api, type SessionUser } from './api.ts';
 import { parseRoute, useRoute, type AppRoute } from './router.ts';
 import { AuthPage } from './pages/AuthPage.tsx';

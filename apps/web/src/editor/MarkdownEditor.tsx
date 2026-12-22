@@ -10,7 +10,6 @@ import { Compartment, EditorState } from '@codemirror/state';
 import {
   drawSelection,
   EditorView,
-  highlightActiveLine,
   highlightActiveLineGutter,
   highlightSpecialChars,
   keymap,
