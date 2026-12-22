@@ -1,11 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Router minimo baseado em History API: sem dependencia externa,
 // URLs compartilhaveis (/notes/:id) e suporte a voltar/avançar.
-export interface Route {
-  path: string;
-}
-
 export function navigate(path: string): void {
   window.history.pushState({}, '', path);
   window.dispatchEvent(new PopStateEvent('popstate'));
@@ -21,10 +17,6 @@ export function useRoute(): string {
   }, []);
 
   return path;
-}
-
-export function useNavigate(): (path: string) => void {
-  return useCallback((path: string) => navigate(path), []);
 }
 
 // Converte /notes/abc em { name: 'editor', noteId: 'abc' } etc.

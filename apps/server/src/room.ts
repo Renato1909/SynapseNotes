@@ -210,7 +210,7 @@ export class NoteRoom implements DurableObject {
     }
   }
 
-  async webSocketClose(socket: WebSocket, code: number, reason: string, wasClean: boolean): Promise<void> {
+  async webSocketClose(socket: WebSocket, code: number, reason: string, _wasClean: boolean): Promise<void> {
     this.removeClient(socket);
     try {
       socket.close(code, reason);
@@ -219,7 +219,7 @@ export class NoteRoom implements DurableObject {
     }
   }
 
-  async webSocketError(socket: WebSocket, error: unknown): Promise<void> {
+  async webSocketError(socket: WebSocket, _error: unknown): Promise<void> {
     this.removeClient(socket);
   }
 
