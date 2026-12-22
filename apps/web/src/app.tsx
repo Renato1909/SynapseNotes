@@ -72,7 +72,7 @@ export function App() {
       {route.name === 'login' && <AuthPage mode="login" />}
       {route.name === 'register' && <AuthPage mode="register" />}
       {route.name === 'notes' && <NotesListPage />}
-      {route.name === 'editor' && <EditorPage noteId={route.noteId} />}
+      {route.name === 'editor' && <EditorPage key={route.noteId} noteId={route.noteId} />}
       {route.name === 'not-found' && (
         <div className="center-page">
           <div className="card" style={{ textAlign: 'center' }}>

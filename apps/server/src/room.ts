@@ -8,7 +8,7 @@
 //
 // O protocolo de frames binarios e definido em @synapsenotes/shared/protocol.
 
-import { decodeFrame, encodeFrame, encodeControl, MESSAGE_AWARENESS, MESSAGE_SYNC, type ControlEvent } from '@synapsenotes/shared';
+import { isMemberRole, decodeFrame, encodeFrame, encodeControl, MESSAGE_AWARENESS, MESSAGE_SYNC, type ControlEvent } from '@synapsenotes/shared';
 import * as Y from 'yjs';
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from 'y-protocols/awareness';
 import { readSyncMessage, writeSyncStep1, writeSyncStep2 } from 'y-protocols/sync';
@@ -94,7 +94,25 @@ export class NoteRoom implements DurableObject {
 
     const url = new URL(request.url);
     if (url.pathname === '/connect') {
-      return this.handleUpgrade(request);
+      return this.state.blockConcurrencyWhile(() => this.handleUpgrade(request));
+    }
+    if (url.pathname === '/members' && request.method === 'PUT') {
+      const { userId, noteId } = await request.json<{ userId: number; noteId: string }>();
+      if (!Number.isSafeInteger(userId) || userId <= 0 || !noteId) {
+        return new Response(null, { status: 400 });
+      }
+      return this.state.blockConcurrencyWhile(async () => {
+        const role = await this.memberRole(noteId, userId);
+        if (!role) this.disconnectUser(userId);
+        else {
+          for (const [socket, client] of this.clients) {
+            if (client.userId !== userId) continue;
+            client.role = role;
+            this.sendControl(socket, { event: 'role-changed', role });
+          }
+        }
+        return Response.json({ ok: true });
+      });
     }
     if (url.pathname === '/mode' && request.method === 'PUT') {
       // Worker avisa troca de modo (apenas owner/editor).
@@ -114,12 +132,25 @@ export class NoteRoom implements DurableObject {
     return new Response('Nao encontrado.', { status: 404 });
   }
 
+  private async memberRole(noteId: string, userId: number) {
+    const row = await this.env.DB.prepare('SELECT role FROM note_members WHERE note_id = ? AND user_id = ?')
+      .bind(noteId, userId)
+      .first<{ role: string }>();
+    return row && isMemberRole(row.role) ? row.role : null;
+  }
+
   private async handleUpgrade(request: Request): Promise<Response> {
     const meta = readMeta(request);
     if (!meta) return new Response('Sem sala.', { status: 400 });
 
     const noteId = request.headers.get('X-Note-Id') || '';
     if (noteId) this.pendingNoteId = noteId;
+    // Uma troca de papel pode ter ocorrido entre a autorizacao no Worker e o upgrade.
+    if (meta.role !== 'owner') {
+      const current = await this.memberRole(noteId, meta.userId);
+      if (!current) return new Response(null, { status: 403 });
+      meta.role = current;
+    }
 
     if (this.clients.size >= MAX_CLIENTS_PER_ROOM) {
       return new Response('Sala cheia.', { status: 429 });
